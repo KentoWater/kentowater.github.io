@@ -1,1 +1,41 @@
+name: Update data manifest
 
+# Runs whenever CSV files in data/ are added, changed, or removed on main.
+# Rebuilds data/manifest.json to list every CSV currently in that folder,
+# and commits the updated manifest back to the repo automatically.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'data/**.csv'
+  workflow_dispatch: {}   # lets you also trigger it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Rebuild data/manifest.json from the CSVs in data/
+        run: |
+          find data -maxdepth 1 -type f -name "*.csv" -printf "%f\n" | sort > /tmp/filelist.txt
+          jq -R -s -c '{files: (split("\n") | map(select(length > 0)))}' /tmp/filelist.txt > data/manifest.json
+          echo "Generated manifest:"
+          cat data/manifest.json
+
+      - name: Commit manifest if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/manifest.json
+          if git diff --cached --quiet; then
+            echo "manifest.json already up to date — nothing to commit."
+          else
+            git commit -m "Auto-update data/manifest.json"
+            git push
+          fi
