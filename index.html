@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aquor — Sales Dashboard</title>
+
+<!-- ============================================================
+     AQUOR DESIGN TOKENS (copied verbatim from the project's
+     colors.css / typography.css / spacing.css / base.css)
+     ============================================================ -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
+:root {
+  --water-blue: #008CC7;
+  --water-ink: #252D37;
+  --garden-green: #243B26;
+  --garden-sage: #DCE7CF;
+  --neutral-900: #252D37;
+  --neutral-600: #62686F;
+  --neutral-300: #CCCCCC;
+  --neutral-100: #F0F0F0;
+  --neutral-0:   #FFFFFF;
+  --status-danger:  #E40000;
+  --status-new:     #008CC7;
+  --status-success: #2F7A3D;
+  --text-primary:    var(--neutral-900);
+  --text-secondary:  var(--neutral-600);
+  --text-on-dark:    var(--neutral-0);
+  --text-link:       var(--water-blue);
+  --text-link-hover: #0073A3;
+  --surface-page:    var(--neutral-0);
+  --surface-sunken:  var(--neutral-100);
+  --surface-dark:    var(--water-ink);
+  --surface-garden:  var(--garden-sage);
+  --border-default:  var(--neutral-300);
+  --border-strong:   var(--neutral-600);
+  --brand-water:  var(--water-blue);
+  --brand-garden: var(--garden-green);
+  --focus-ring: 0 0 0 3px rgba(0, 140, 199, 0.35);
+
+  --font-body: 'Archivo', 'Neue Haas Grotesk Text Pro', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Archivo', 'Neue Haas Grotesk Text Pro', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --text-h1-size: 40px; --text-h1-lh: 1.1; --text-h1-weight: 700; --text-h1-tracking: -0.01em;
+  --text-h2-size: 28px; --text-h2-lh: 1.15; --text-h2-weight: 700; --text-h2-tracking: -0.01em;
+  --text-h3-size: 20px; --text-h3-lh: 1.25; --text-h3-weight: 600; --text-h3-tracking: 0;
+  --text-h4-size: 16px; --text-h4-lh: 1.3; --text-h4-weight: 600; --text-h4-tracking: 0;
+  --text-p1-size: 16px; --text-p1-lh: 1.55; --text-p1-weight: 400;
+  --text-p2-size: 14px; --text-p2-lh: 1.5; --text-p2-weight: 400;
+  --text-s1-size: 13px; --text-s1-lh: 1.4; --text-s1-weight: 600; --text-s1-tracking: 0.02em;
+  --text-s5-size: 11px; --text-s5-lh: 1.3; --text-s5-weight: 700; --text-s5-tracking: 0.04em;
+  --text-caption-size: 12px; --text-caption-lh: 1.4; --text-caption-weight: 400;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(37, 45, 55, 0.06), 0 4px 12px rgba(37, 45, 55, 0.08);
+  --shadow-raised: 0 2px 4px rgba(37, 45, 55, 0.08), 0 8px 24px rgba(37, 45, 55, 0.10);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 120ms; --duration-base: 200ms; --duration-slow: 320ms;
+  --container-max: 1280px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background: var(--surface-sunken);
+  font-size: var(--text-p1-size);
+  line-height: var(--text-p1-lh);
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,h4 { font-family: var(--font-display); color: var(--text-primary); margin: 0; }
+h1 { font-size: var(--text-h1-size); line-height: var(--text-h1-lh); font-weight: var(--text-h1-weight); letter-spacing: var(--text-h1-tracking); }
+h2 { font-size: var(--text-h2-size); line-height: var(--text-h2-lh); font-weight: var(--text-h2-weight); letter-spacing: var(--text-h2-tracking); }
+h3 { font-size: var(--text-h3-size); line-height: var(--text-h3-lh); font-weight: var(--text-h3-weight); }
+h4 { font-size: var(--text-h4-size); line-height: var(--text-h4-lh); font-weight: var(--text-h4-weight); }
+button { font-family: var(--font-body); }
+input, select { font-family: var(--font-body); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--neutral-300); border-radius: var(--radius-pill); }
+
+/* ---------- Dashboard-specific layout ---------- */
+.dash-shell { max-width: var(--container-max); margin: 0 auto; padding: 0 var(--space-6) var(--space-8); }
+.dash-header {
+  background: var(--water-ink);
+  color: #fff;
+  padding: var(--space-5) 0;
+  margin-bottom: var(--space-6);
+}
+.dash-header-inner {
+  max-width: var(--container-max); margin: 0 auto; padding: 0 var(--space-6);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;
+}
+.wordmark { font-weight: 800; font-size: 22px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+.wordmark .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--water-blue); display: inline-block; }
+.eyebrow { font-size: var(--text-s1-size); font-weight: var(--text-s1-weight); letter-spacing: var(--text-s1-tracking); text-transform: uppercase; color: rgba(255,255,255,0.55); }
+
+.section-title-row { display: flex; align-items: baseline; justify-content: space-between; margin: var(--space-7) 0 var(--space-4); flex-wrap: wrap; gap: var(--space-2); }
+.section-sub { color: var(--text-secondary); font-size: var(--text-p2-size); margin-top: 4px; }
+
+.filter-bar {
+  background: #fff; border: 1px solid var(--border-default); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card); padding: var(--space-5); margin-top: -28px; position: relative; z-index: 5;
+  display: flex; flex-wrap: wrap; gap: var(--space-6);
+}
+.filter-group { min-width: 200px; flex: 1; }
+.filter-label { font-size: var(--text-s1-size); font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: var(--space-2); display: block; }
+
+.checklist { max-height: 150px; overflow-y: auto; border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: var(--space-2); background: var(--neutral-0); }
+.checklist-row { display: flex; align-items: center; gap: 8px; padding: 4px 2px; font-size: 14px; }
+.checklist-row label { cursor: pointer; }
+.checklist-actions { display: flex; gap: 10px; margin-top: 6px; }
+.link-btn { background: none; border: none; color: var(--water-blue); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
+.link-btn:hover { color: var(--text-link-hover); text-decoration: underline; }
+
+.search-input { width: 100%; padding: 8px 10px; font-size: 13px; border: 1px solid var(--border-default); border-radius: var(--radius-md); margin-bottom: 6px; outline: none; }
+.search-input:focus { border-color: var(--water-blue); box-shadow: var(--focus-ring); }
+
+.segmented { display: inline-flex; border: 1px solid var(--border-default); border-radius: var(--radius-pill); overflow: hidden; }
+.segmented button { border: none; background: #fff; padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+.segmented button.active { background: var(--water-blue); color: #fff; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+.kpi-card { background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); border: 1px solid var(--neutral-100); padding: var(--space-5); }
+.kpi-label { font-size: var(--text-s1-size); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-secondary); }
+.kpi-value { font-size: 34px; font-weight: 700; color: var(--water-ink); margin-top: 6px; }
+.kpi-delta { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: var(--radius-pill); }
+.kpi-delta.up { color: var(--status-success); background: rgba(47,122,61,0.1); }
+.kpi-delta.down { color: var(--status-danger); background: rgba(228,0,0,0.08); }
+.kpi-delta.flat { color: var(--text-secondary); background: var(--neutral-100); }
+.kpi-note { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+
+.panel { background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); border: 1px solid var(--neutral-100); padding: var(--space-5); }
+
+.legend-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: var(--space-4); }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); cursor: pointer; user-select: none; }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.legend-item.off { opacity: 0.35; }
+
+table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.data-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-secondary); border-bottom: 2px solid var(--neutral-100); padding: 10px 12px; cursor: pointer; white-space: nowrap; }
+table.data-table th:hover { color: var(--water-ink); }
+table.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--neutral-100); color: var(--text-primary); }
+table.data-table tr:last-child td { border-bottom: none; }
+.wow-pill { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-pill); display: inline-block; }
+.wow-pill.up { color: var(--status-success); background: rgba(47,122,61,0.1); }
+.wow-pill.down { color: var(--status-danger); background: rgba(228,0,0,0.08); }
+.wow-pill.flat { color: var(--text-secondary); background: var(--neutral-100); }
+
+.empty-state { text-align: center; padding: var(--space-9) var(--space-5); color: var(--text-secondary); }
+.dropzone { border: 2px dashed var(--neutral-300); border-radius: var(--radius-lg); padding: var(--space-7); text-align: center; transition: border-color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard); cursor: pointer; }
+.dropzone.drag { border-color: var(--water-blue); background: rgba(0,140,199,0.05); }
+
+.banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); background: var(--garden-sage); color: var(--garden-green); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: 13px; margin-bottom: var(--space-5); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+
+@media (max-width: 860px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .filter-bar { margin-top: var(--space-4); }
+}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<!-- React + tooling -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+<!-- Firebase Auth (compat build — works with plain <script> tags, no bundler needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBEstMmdxrCwVZjP5z4EiHNGORw9jj_G8I",
+    authDomain: "aquor---hd-dash-auth.firebaseapp.com",
+    projectId: "aquor---hd-dash-auth",
+    storageBucket: "aquor---hd-dash-auth.firebasestorage.app",
+    messagingSenderId: "403863557104",
+    appId: "1:403863557104:web:25790d0839f382e8074335"
+  };
+  firebase.initializeApp(firebaseConfig);
+</script>
+
+<!-- ============================================================
+     AQUOR COMPONENT LIBRARY (subset of the project's _ds_bundle.js,
+     reused verbatim so the dashboard matches the brand's primitives)
+     ============================================================ -->
+<script>
+(() => {
+const __ds_ns = (window.AquorDesignSystem_fb15e1 = window.AquorDesignSystem_fb15e1 || {});
+const __ds_scope = {};
+
+// Button
+(() => {
+const sizeStyles = { sm: { padding: '8px 16px', fontSize: 14 }, md: { padding: '12px 24px', fontSize: 16 }, lg: { padding: '16px 32px', fontSize: 18 } };
+const variantStyles = {
+  primary: { background: 'var(--water-blue)', color: '#fff', border: '1px solid var(--water-blue)' },
+  dark: { background: 'var(--water-ink)', color: '#fff', border: '1px solid var(--water-ink)' },
+  secondary: { background: 'transparent', color: 'var(--water-ink)', border: '1px solid var(--neutral-300)' },
+  ghost: { background: 'transparent', color: 'var(--water-blue)', border: '1px solid transparent' },
+  garden: { background: 'var(--garden-green)', color: '#fff', border: '1px solid var(--garden-green)' }
+};
+function Button({ children, variant = 'primary', size = 'md', disabled = false, icon = null, onClick, type = 'button', style = {} }) {
+  const v = variantStyles[variant] || variantStyles.primary;
+  const s = sizeStyles[size] || sizeStyles.md;
+  const [hover, setHover] = React.useState(false);
+  const hoverBg = { primary: '#0073A3', dark: '#171d24', secondary: 'var(--neutral-100)', ghost: 'var(--neutral-100)', garden: '#1a2c1c' };
+  return React.createElement('button', {
+    type, disabled, onClick,
+    onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false),
+    style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'var(--font-body)', fontWeight: 600, borderRadius: 'var(--radius-md)', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.45 : 1, transition: 'background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard)', ...v, ...s, background: !disabled && hover && hoverBg[variant] ? hoverBg[variant] : v.background, ...style }
+  }, icon, children);
+}
+Object.assign(__ds_scope, { Button });
+})();
+
+// Card
+(() => {
+function Card({ children, padding = 20, style = {} }) {
+  return React.createElement('div', { style: { background: '#fff', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-card)', border: '1px solid var(--neutral-100)', padding, fontFamily: 'var(--font-body)', ...style } }, children);
+}
+Object.assign(__ds_scope, { Card });
+})();
+
+// Badge
+(() => {
+const variants = { danger: { background: 'var(--status-danger)', color: '#fff' }, new: { background: 'var(--status-new)', color: '#fff' }, success: { background: 'var(--status-success)', color: '#fff' }, neutral: { background: 'var(--neutral-600)', color: '#fff' } };
+function Badge({ children, variant = 'neutral' }) {
+  const v = variants[variant] || variants.neutral;
+  return React.createElement('span', { style: { display: 'inline-block', fontFamily: 'var(--font-body)', fontSize: 'var(--text-s5-size)', fontWeight: 'var(--text-s5-weight)', letterSpacing: 'var(--text-s5-tracking)', textTransform: 'uppercase', borderRadius: 'var(--radius-md)', padding: '8px', lineHeight: 1, ...v } }, children);
+}
+Object.assign(__ds_scope, { Badge });
+})();
+
+// Tag
+(() => {
+const variants = { water: { background: 'rgba(0,140,199,0.10)', color: 'var(--water-blue)', border: '1px solid rgba(0,140,199,0.25)' }, garden: { background: 'var(--garden-sage)', color: 'var(--garden-green)', border: '1px solid rgba(36,59,38,0.15)' }, neutral: { background: 'var(--neutral-100)', color: 'var(--text-secondary)', border: '1px solid var(--neutral-300)' } };
+function Tag({ children, variant = 'neutral', onRemove }) {
+  const v = variants[variant] || variants.neutral;
+  return React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 500, borderRadius: 'var(--radius-pill)', padding: '6px 12px', ...v } }, children, onRemove && React.createElement('span', { onClick: onRemove, style: { cursor: 'pointer', opacity: 0.6 } }, '\u00D7'));
+}
+Object.assign(__ds_scope, { Tag });
+})();
+
+// Toast
+(() => {
+const variants = { info: { background: 'var(--water-ink)', accent: 'var(--water-blue)' }, success: { background: 'var(--water-ink)', accent: 'var(--status-success)' }, error: { background: 'var(--water-ink)', accent: 'var(--status-danger)' } };
+function Toast({ title, description, variant = 'info', onClose }) {
+  const v = variants[variant] || variants.info;
+  return React.createElement('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 12, background: v.background, color: '#fff', fontFamily: 'var(--font-body)', padding: '14px 16px', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-raised)', borderLeft: `3px solid ${v.accent}`, maxWidth: 340 } },
+    React.createElement('div', { style: { flex: 1 } },
+      React.createElement('div', { style: { fontWeight: 600, fontSize: 14, marginBottom: description ? 4 : 0 } }, title),
+      description && React.createElement('div', { style: { fontSize: 13, opacity: 0.8 } }, description)
+    ),
+    onClose && React.createElement('span', { onClick: onClose, style: { cursor: 'pointer', opacity: 0.6, fontSize: 16, lineHeight: 1 } }, '\u00D7')
+  );
+}
+Object.assign(__ds_scope, { Toast });
+})();
+
+// Dialog
+(() => {
+function Dialog({ open, onClose, title, children }) {
+  if (!open) return null;
+  return React.createElement('div', { style: { position: 'fixed', inset: 0, background: 'rgba(37,45,55,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }, onClick: onClose },
+    React.createElement('div', { onClick: e => e.stopPropagation(), style: { background: '#fff', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-raised)', padding: 28, minWidth: 320, maxWidth: 560, fontFamily: 'var(--font-body)' } },
+      React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 } },
+        React.createElement('h3', { style: { margin: 0 } }, title),
+        React.createElement('span', { onClick: onClose, style: { cursor: 'pointer', fontSize: 20, color: 'var(--neutral-600)' } }, '\u00D7')
+      ),
+      React.createElement('div', { style: { color: 'var(--text-primary)', fontSize: 15, lineHeight: 1.5 } }, children)
+    )
+  );
+}
+Object.assign(__ds_scope, { Dialog });
+})();
+
+// Checkbox
+(() => {
+function Checkbox({ label, checked, onChange, disabled = false }) {
+  return React.createElement('label', { style: { display: 'inline-flex', alignItems: 'center', gap: 10, fontFamily: 'var(--font-body)', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1 } },
+    React.createElement('span', { onClick: () => !disabled && onChange && onChange(!checked), style: { width: 18, height: 18, borderRadius: 'var(--radius-sm)', border: `1.5px solid ${checked ? 'var(--water-blue)' : 'var(--neutral-300)'}`, background: checked ? 'var(--water-blue)' : '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', transition: 'all var(--duration-fast) var(--ease-standard)', flexShrink: 0 } },
+      checked && React.createElement('span', { style: { color: '#fff', fontSize: 12, lineHeight: 1 } }, '\u2713')),
+    label && React.createElement('span', { style: { fontSize: 14, color: 'var(--text-primary)' } }, label));
+}
+Object.assign(__ds_scope, { Checkbox });
+})();
+
+Object.assign(__ds_ns, __ds_scope);
+})();
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useMemo, useEffect, useRef, useCallback } = React;
+const DS = window.AquorDesignSystem_fb15e1;
+
+/* ------------------------------------------------------------------
+   Helpers
+------------------------------------------------------------------- */
+const SERIES_COLORS = ['#008CC7', '#243B26', '#E4A400', '#7B4FA6', '#E40000', '#2F7A3D', '#62686F', '#0073A3'];
+
+function toNumber(v) {
+  if (typeof v === 'number') return v;
+  if (v == null) return 0;
+  const cleaned = String(v).replace(/[^0-9.\-]/g, '');
+  const n = parseFloat(cleaned);
+  return isNaN(n) ? 0 : n;
+}
+function fmtMoney(n) {
+  return '$' + Math.round(n).toLocaleString('en-US');
+}
+function fmtNum(n) {
+  return Math.round(n).toLocaleString('en-US');
+}
+function pctChange(curr, prev) {
+  if (prev === 0) return curr === 0 ? 0 : null;
+  return ((curr - prev) / prev) * 100;
+}
+
+function findKey(headers, patterns) {
+  const lower = headers.map(h => h.toLowerCase());
+  for (const p of patterns) {
+    const idx = lower.findIndex(h => h.includes(p));
+    if (idx >= 0) return headers[idx];
+  }
+  return null;
+}
+
+// classify an uploaded filename into a data-source type + week label
+function classifyFilename(name) {
+  const lower = name.toLowerCase();
+  const rules = [
+    { type: 'sales', needle: 'sales_weekly' },
+    { type: 'topskus', needle: 'top_skus' },
+    { type: 'topstores', needle: 'top_stores' },
+    { type: 'topmarkets', needle: 'top_markets' }
+  ];
+  for (const r of rules) {
+    const idx = lower.indexOf(r.needle);
+    if (idx >= 0) {
+      let label = name.slice(idx + r.needle.length).replace(/\.csv$/i, '').replace(/^_+/, '').replace(/_+$/, '');
+      if (!label) label = name.replace(/\.csv$/i, '');
+      return { type: r.type, label };
+    }
+  }
+  return null;
+}
+
+function parseRowsForType(type, rows) {
+  if (!rows.length) return [];
+  const headers = Object.keys(rows[0]);
+  const salesKey = findKey(headers, ['sales $', 'sales$', 'sales_dollar', 'revenue', 'sales']);
+  const unitsKey = findKey(headers, ['unit']);
+  const idPatterns = type === 'topstores' ? ['store'] : type === 'topmarkets' ? ['market'] : ['sku', 'product'];
+  const idKey = findKey(headers, idPatterns) || headers.find(h => h !== salesKey && h !== unitsKey) || headers[0];
+  return rows
+    .filter(r => r[idKey] !== undefined && String(r[idKey]).trim() !== '')
+    .map(r => ({
+      key: String(r[idKey]).trim(),
+      sales: toNumber(r[salesKey]),
+      units: toNumber(r[unitsKey])
+    }));
+}
+
+function parseWeekOrderKey(label, fallbackIndex) {
+  const m = label.match(/(\d{4}-\d{2}-\d{2})/);
+  if (m) {
+    const t = Date.parse(m[1]);
+    if (!isNaN(t)) return t;
+  }
+  return 1e15 + fallbackIndex; // keep insertion order for unparseable labels
+}
+
+/* ------------------------------------------------------------------
+   Sample data generator (for first-load demo; real files replace it)
+------------------------------------------------------------------- */
+const SAMPLE_SKUS = ['House Hydrant V1+', 'Wall Hydrant V1', 'Garden Hydrant V1+', 'Hose Reel Mount', 'Quick-Connect Nozzle', 'Boat Hydrant V1'];
+const SAMPLE_PRICE = { 'House Hydrant V1+': 89.99, 'Wall Hydrant V1': 74.99, 'Garden Hydrant V1+': 84.99, 'Hose Reel Mount': 39.99, 'Quick-Connect Nozzle': 24.99, 'Boat Hydrant V1': 69.99 };
+const SAMPLE_CITIES = ['Seattle, WA', 'Port Townsend, WA', 'Portland, OR', 'Boise, ID', 'Spokane, WA', 'Bend, OR', 'Tacoma, WA', 'Eugene, OR', 'Olympia, WA', 'Bellingham, WA', 'Salem, OR', 'Yakima, WA', 'Medford, OR', 'Kennewick, WA', 'Redmond, OR'];
+
+function mulberry32(seed) {
+  return function () {
+    let t = (seed += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function generateSampleWeeks(numWeeks = 6) {
+  const rand = mulberry32(42);
+  const weeks = [];
+  const today = new Date('2026-08-24T00:00:00Z');
+  for (let w = numWeeks - 1; w >= 0; w--) {
+    const end = new Date(today.getTime() - w * 7 * 86400000);
+    const start = new Date(end.getTime() - 6 * 86400000);
+    const label = `${start.toISOString().slice(0, 10)}_${end.toISOString().slice(0, 10)}`;
+    const weekIdx = numWeeks - 1 - w;
+
+    const sales = SAMPLE_SKUS.map((sku, i) => {
+      const base = [420, 340, 260, 300, 480, 90][i];
+      const trend = 1 + weekIdx * 0.03;
+      const noise = 0.85 + rand() * 0.3;
+      const units = Math.max(4, Math.round(base * trend * noise / 30));
+      return { key: sku, units, sales: Math.round(units * SAMPLE_PRICE[sku] * 100) / 100 };
+    });
+
+    const topskus = [...sales].sort((a, b) => b.sales - a.sales);
+
+    const topstores = Array.from({ length: 50 }, (_, i) => {
+      const city = SAMPLE_CITIES[i % SAMPLE_CITIES.length];
+      const base = 6000 - i * 95 + rand() * 400;
+      const units = Math.max(2, Math.round((base / 45) * (0.9 + rand() * 0.25)));
+      return { key: `#${1000 + i} - ${city}`, sales: Math.round(base * (0.9 + weekIdx * 0.02)), units };
+    }).sort((a, b) => b.sales - a.sales);
+
+    const topmarkets = Array.from({ length: 50 }, (_, i) => {
+      const city = SAMPLE_CITIES[(i * 3) % SAMPLE_CITIES.length] + ' Metro';
+      const base = 15000 - i * 240 + rand() * 900;
+      const units = Math.max(5, Math.round((base / 42) * (0.9 + rand() * 0.25)));
+      return { key: city, sales: Math.round(base * (0.9 + weekIdx * 0.02)), units };
+    }).sort((a, b) => b.sales - a.sales);
+
+    weeks.push({ label, order: parseWeekOrderKey(label, weekIdx), sales, topskus, topstores, topmarkets });
+  }
+  return weeks;
+}
+
+/* ------------------------------------------------------------------
+   Small reusable UI bits
+------------------------------------------------------------------- */
+function MultiSelect({ label, options, selected, onChange, searchable }) {
+  const [query, setQuery] = useState('');
+  const allOn = selected.length === options.length;
+  const filtered = searchable && query
+    ? options.filter(o => o.toLowerCase().includes(query.toLowerCase()))
+    : options;
+
+  function toggle(opt) {
+    if (selected.includes(opt)) onChange(selected.filter(s => s !== opt));
+    else onChange([...selected, opt]);
+  }
+  return (
+    <div className="filter-group">
+      <span className="filter-label">{label}</span>
+      {searchable && options.length > 8 && (
+        <input className="search-input" placeholder={`Search ${label.toLowerCase()}…`} value={query} onChange={e => setQuery(e.target.value)} />
+      )}
+      <div className="checklist">
+        {filtered.length === 0 && <div style={{ fontSize: 13, color: 'var(--text-secondary)', padding: 4 }}>No matches.</div>}
+        {filtered.map(opt => (
+          <div className="checklist-row" key={opt}>
+            <DS.Checkbox checked={selected.includes(opt)} onChange={() => toggle(opt)} label={opt} />
+          </div>
+        ))}
+      </div>
+      <div className="checklist-actions">
+        <button className="link-btn" onClick={() => onChange(options)}>Select all</button>
+        <button className="link-btn" onClick={() => onChange([])}>Clear</button>
+      </div>
+      {!allOn && <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 4 }}>{selected.length} of {options.length} selected</div>}
+    </div>
+  );
+}
+
+function WowPill({ value }) {
+  if (value === null || value === undefined) return <span className="wow-pill flat">n/a</span>;
+  const dir = value > 0.05 ? 'up' : value < -0.05 ? 'down' : 'flat';
+  const arrow = dir === 'up' ? '▲' : dir === 'down' ? '▼' : '—';
+  return <span className={`wow-pill ${dir}`}>{arrow} {Math.abs(value).toFixed(1)}%</span>;
+}
+
+/* ------------------------------------------------------------------
+   Trend chart — hand-rolled SVG multi-line chart (no chart lib dep)
+------------------------------------------------------------------- */
+function TrendChart({ weekLabels, series, height = 320 }) {
+  const width = 900;
+  const padding = { top: 20, right: 20, bottom: 36, left: 64 };
+  const innerW = width - padding.left - padding.right;
+  const innerH = height - padding.top - padding.bottom;
+
+  const allValues = series.flatMap(s => s.values);
+  const maxY = Math.max(10, ...allValues) * 1.15;
+
+  const xFor = i => weekLabels.length > 1 ? padding.left + (innerW * i) / (weekLabels.length - 1) : padding.left + innerW / 2;
+  const yFor = v => padding.top + innerH - (v / maxY) * innerH;
+
+  const gridLines = 4;
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 'auto', fontFamily: 'var(--font-body)' }}>
+      {Array.from({ length: gridLines + 1 }).map((_, i) => {
+        const y = padding.top + (innerH * i) / gridLines;
+        const val = maxY - (maxY * i) / gridLines;
+        return (
+          <g key={i}>
+            <line x1={padding.left} y1={y} x2={width - padding.right} y2={y} stroke="var(--neutral-100)" strokeWidth="1" />
+            <text x={padding.left - 10} y={y + 4} fontSize="11" fill="var(--neutral-600)" textAnchor="end">{Math.round(val).toLocaleString()}</text>
+          </g>
+        );
+      })}
+      {weekLabels.map((w, i) => (
+        <text key={w} x={xFor(i)} y={height - 10} fontSize="11" fill="var(--neutral-600)" textAnchor="middle">{w.split('_')[0]}</text>
+      ))}
+      {series.map((s, si) => {
+        const points = s.values.map((v, i) => `${xFor(i)},${yFor(v)}`).join(' ');
+        return (
+          <g key={s.name}>
+            <polyline points={points} fill="none" stroke={s.color} strokeWidth={s.emphasize ? 3 : 2}
+              strokeDasharray={s.emphasize ? '' : ''} opacity={s.emphasize ? 1 : 0.9} />
+            {s.values.map((v, i) => (
+              <circle key={i} cx={xFor(i)} cy={yFor(v)} r={s.emphasize ? 4 : 3} fill={s.color}>
+                <title>{`${s.name} — ${weekLabels[i]}: ${Math.round(v).toLocaleString()}`}</title>
+              </circle>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------
+   Sortable / expandable data table
+------------------------------------------------------------------- */
+function DataTable({ columns, rows, defaultSortKey, defaultDir = 'desc', pageSize, idLabel }) {
+  const [sortKey, setSortKey] = useState(defaultSortKey);
+  const [dir, setDir] = useState(defaultDir);
+  const [expanded, setExpanded] = useState(false);
+  const [search, setSearch] = useState('');
+
+  useEffect(() => { setSortKey(defaultSortKey); setDir(defaultDir); }, [defaultSortKey, defaultDir]);
+
+  const filtered = search ? rows.filter(r => r.key.toLowerCase().includes(search.toLowerCase())) : rows;
+  const sorted = [...filtered].sort((a, b) => {
+    const av = a[sortKey], bv = b[sortKey];
+    if (av === bv) return 0;
+    const cmp = av > bv ? 1 : -1;
+    return dir === 'asc' ? cmp : -cmp;
+  });
+  const visible = pageSize && !expanded ? sorted.slice(0, pageSize) : sorted;
+
+  function headerClick(key) {
+    if (key === sortKey) setDir(d => (d === 'asc' ? 'desc' : 'asc'));
+    else { setSortKey(key); setDir('desc'); }
+  }
+
+  return (
+    <div>
+      {rows.length > 12 && (
+        <input className="search-input" style={{ maxWidth: 280 }} placeholder={`Filter ${idLabel.toLowerCase()}…`} value={search} onChange={e => setSearch(e.target.value)} />
+      )}
+      <div style={{ overflowX: 'auto' }}>
+        <table className="data-table">
+          <thead>
+            <tr>
+              {columns.map(c => (
+                <th key={c.key} onClick={() => headerClick(c.key)}>
+                  {c.label}{sortKey === c.key ? (dir === 'asc' ? ' ↑' : ' ↓') : ''}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.length === 0 && (
+              <tr><td colSpan={columns.length} style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: 20 }}>No rows match the current filters.</td></tr>
+            )}
+            {visible.map((r, i) => (
+              <tr key={r.key + i}>
+                {columns.map(c => (
+                  <td key={c.key}>{c.render ? c.render(r) : r[c.key]}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {pageSize && sorted.length > pageSize && (
+        <div style={{ marginTop: 12, textAlign: 'center' }}>
+          <button className="link-btn" onClick={() => setExpanded(e => !e)}>
+            {expanded ? `Show top ${pageSize}` : `Show all ${sorted.length}`}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------
+   Upload dialog
+------------------------------------------------------------------- */
+function UploadDialog({ open, onClose, onFiles }) {
+  const [drag, setDrag] = useState(false);
+  const inputRef = useRef();
+
+  function handleFiles(fileList) {
+    const files = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.csv'));
+    if (files.length) onFiles(files);
+    onClose();
+  }
+
+  return (
+    <DS.Dialog open={open} onClose={onClose} title="Upload weekly data files">
+      <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginTop: 0 }}>
+        Drop this week's CSV exports here — <code>HD_sales_weekly_…</code>, <code>HD_top_skus_…</code>,{' '}
+        <code>HD_top_stores_…</code>, and <code>HD_top_markets_…</code>. Files are matched to a data source
+        automatically from their filename, and grouped into a week using the date range in the name.
+      </p>
+      <div
+        className={`dropzone${drag ? ' drag' : ''}`}
+        onClick={() => inputRef.current.click()}
+        onDragOver={e => { e.preventDefault(); setDrag(true); }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={e => { e.preventDefault(); setDrag(false); handleFiles(e.dataTransfer.files); }}
+      >
+        <div style={{ fontSize: 32, marginBottom: 8 }}>📄</div>
+        <div style={{ fontWeight: 600 }}>Click to browse, or drag files here</div>
+        <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>.csv files only — any number at once</div>
+      </div>
+      <input ref={inputRef} type="file" accept=".csv" multiple style={{ display: 'none' }} onChange={e => handleFiles(e.target.files)} />
+    </DS.Dialog>
+  );
+}
+
+/* ------------------------------------------------------------------
+   Auth — email/password sign-in, gating the dashboard behind Firebase.
+   Accounts are created by an admin in the Firebase console (Authentication
+   → Users → Add user); there's no self-signup form here on purpose.
+------------------------------------------------------------------- */
+function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    setBusy(true); setError(null); setResetSent(false);
+    firebase.auth().signInWithEmailAndPassword(email, password)
+      .catch(err => setError(err.message))
+      .finally(() => setBusy(false));
+  }
+
+  function handleReset() {
+    setError(null);
+    if (!email) { setError('Enter your email above, then click "Forgot password."'); return; }
+    firebase.auth().sendPasswordResetEmail(email)
+      .then(() => setResetSent(true))
+      .catch(err => setError(err.message));
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--surface-sunken)', padding: 20 }}>
+      <div className="panel" style={{ width: 360, maxWidth: '100%' }}>
+        <div className="wordmark" style={{ color: 'var(--water-ink)', marginBottom: 4 }}><span className="dot"></span>Aquor</div>
+        <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 20 }}>Sign in to the Home Depot Sales Dashboard</div>
+        <form onSubmit={handleSubmit}>
+          <div style={{ marginBottom: 14 }}>
+            <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Email</label>
+            <input className="search-input" style={{ marginBottom: 0 }} type="email" required value={email} onChange={e => setEmail(e.target.value)} />
+          </div>
+          <div style={{ marginBottom: 14 }}>
+            <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>Password</label>
+            <input className="search-input" style={{ marginBottom: 0 }} type="password" required value={password} onChange={e => setPassword(e.target.value)} />
+          </div>
+          {error && <div style={{ color: 'var(--status-danger)', fontSize: 13, marginBottom: 12 }}>{error}</div>}
+          {resetSent && <div style={{ color: 'var(--status-success)', fontSize: 13, marginBottom: 12 }}>Password reset email sent — check your inbox.</div>}
+          <DS.Button type="submit" disabled={busy} style={{ width: '100%', justifyContent: 'center' }}>{busy ? 'Signing in…' : 'Sign in'}</DS.Button>
+        </form>
+        <div style={{ marginTop: 14, textAlign: 'center' }}>
+          <button className="link-btn" onClick={handleReset}>Forgot password?</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AuthGate() {
+  const [user, setUser] = useState(undefined); // undefined = checking, null = signed out
+
+  useEffect(() => {
+    const unsubscribe = firebase.auth().onAuthStateChanged(u => setUser(u));
+    return unsubscribe;
+  }, []);
+
+  if (user === undefined) {
+    return <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>Loading…</div>;
+  }
+  if (!user) {
+    return <LoginScreen />;
+  }
+  return <App user={user} />;
+}
+
+/* ------------------------------------------------------------------
+   Main App
+------------------------------------------------------------------- */
+function App({ user }) {
+  const [weeksMap, setWeeksMap] = useState(() => {
+    const map = {};
+    generateSampleWeeks(6).forEach(w => { map[w.label] = w; });
+    return map;
+  });
+  const [isSample, setIsSample] = useState(true);
+  const [uploadCounter, setUploadCounter] = useState(1000);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const sortedWeeks = useMemo(() => Object.values(weeksMap).sort((a, b) => a.order - b.order), [weeksMap]);
+  const weekLabels = sortedWeeks.map(w => w.label);
+  const allSkus = useMemo(() => {
+    const set = new Set();
+    sortedWeeks.forEach(w => w.sales.forEach(r => set.add(r.key)));
+    return Array.from(set);
+  }, [sortedWeeks]);
+
+  const [selectedWeeks, setSelectedWeeks] = useState([]);
+  const [selectedSkus, setSelectedSkus] = useState([]);
+  const [sortMetric, setSortMetric] = useState('sales'); // 'sales' | 'units'
+  const [hiddenSeries, setHiddenSeries] = useState([]);
+
+  // default view: current (latest) week, all SKUs — set once data is available
+  useEffect(() => {
+    if (weekLabels.length && selectedWeeks.length === 0) {
+      setSelectedWeeks([weekLabels[weekLabels.length - 1]]);
+    }
+    if (allSkus.length && selectedSkus.length === 0) {
+      setSelectedSkus(allSkus);
+    }
+    // eslint-disable-next-line
+  }, [weekLabels.join(','), allSkus.join(',')]);
+
+  function ingestFiles(files) {
+    let pending = files.length;
+    const newMap = { ...weeksMap };
+    let orderSeed = uploadCounter;
+
+    files.forEach(file => {
+      const info = classifyFilename(file.name);
+      if (!info) {
+        pending--;
+        setToast({ title: 'Skipped a file', description: `"${file.name}" didn't match a known naming pattern.`, variant: 'error' });
+        return;
+      }
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (res) => {
+          const rows = parseRowsForType(info.type, res.data);
+          if (!newMap[info.label]) {
+            newMap[info.label] = { label: info.label, order: parseWeekOrderKey(info.label, orderSeed++), sales: [], topskus: [], topstores: [], topmarkets: [] };
+          }
+          const typeField = { sales: 'sales', topskus: 'topskus', topstores: 'topstores', topmarkets: 'topmarkets' }[info.type];
+          newMap[info.label][typeField] = rows;
+          pending--;
+          if (pending === 0) {
+            setWeeksMap(newMap);
+            setIsSample(false);
+            setUploadCounter(orderSeed);
+            setToast({ title: 'Files loaded', description: `${files.length} file(s) added to the dashboard.`, variant: 'success' });
+          }
+        }
+      });
+    });
+  }
+
+  function clearSampleData() {
+    setWeeksMap({});
+    setIsSample(false);
+    setSelectedWeeks([]);
+    setSelectedSkus([]);
+  }
+
+  const selectedWeekObjs = sortedWeeks.filter(w => selectedWeeks.includes(w.label));
+  const latestTwo = sortedWeeks.slice(-2);
+
+  // ---- KPI computation ----
+  const kpi = useMemo(() => {
+    const sumFor = (weekObjs) => {
+      let sales = 0, units = 0;
+      weekObjs.forEach(w => w.sales.filter(r => selectedSkus.includes(r.key)).forEach(r => { sales += r.sales; units += r.units; }));
+      return { sales, units };
+    };
+    const current = sumFor(selectedWeekObjs);
+    let prevWeek = null, currWeekForCompare = null;
+    if (latestTwo.length === 2) { prevWeek = latestTwo[0]; currWeekForCompare = latestTwo[1]; }
+    const prevSum = prevWeek ? sumFor([prevWeek]) : null;
+    const currSum = currWeekForCompare ? sumFor([currWeekForCompare]) : null;
+    const wowSales = prevSum && currSum ? pctChange(currSum.sales, prevSum.sales) : null;
+    const wowUnits = prevSum && currSum ? pctChange(currSum.units, prevSum.units) : null;
+    return { ...current, wowSales, wowUnits, prevWeek, currWeekForCompare };
+  }, [selectedWeekObjs, selectedSkus, latestTwo]);
+
+  // ---- Trend chart series ----
+  const chartWeeks = sortedWeeks; // always show full history per spec; date filter narrows tables/KPI
+  const chartSeries = useMemo(() => {
+    const skusToPlot = selectedSkus.length ? selectedSkus : allSkus;
+    const perSku = skusToPlot.map((sku, i) => ({
+      name: sku,
+      color: SERIES_COLORS[i % SERIES_COLORS.length],
+      values: chartWeeks.map(w => (w.sales.find(r => r.key === sku) || { units: 0 }).units)
+    }));
+    const total = {
+      name: 'Total (all SKUs)',
+      color: 'var(--water-ink)',
+      emphasize: true,
+      values: chartWeeks.map(w => w.sales.reduce((acc, r) => acc + r.units, 0))
+    };
+    return [total, ...perSku].filter(s => !hiddenSeries.includes(s.name));
+  }, [chartWeeks, selectedSkus, allSkus, hiddenSeries]);
+  const allSeriesForLegend = useMemo(() => {
+    const skusToPlot = selectedSkus.length ? selectedSkus : allSkus;
+    return ['Total (all SKUs)', ...skusToPlot];
+  }, [selectedSkus, allSkus]);
+
+  // ---- Aggregated table rows across selected weeks ----
+  function aggregate(field) {
+    const map = new Map();
+    selectedWeekObjs.forEach(w => {
+      w[field].forEach(r => {
+        const cur = map.get(r.key) || { key: r.key, sales: 0, units: 0 };
+        cur.sales += r.sales; cur.units += r.units;
+        map.set(r.key, cur);
+      });
+    });
+    return Array.from(map.values());
+  }
+  function aggregateFor(field, weekObjs) {
+    const map = new Map();
+    weekObjs.forEach(w => {
+      w[field].forEach(r => {
+        const cur = map.get(r.key) || { key: r.key, sales: 0, units: 0 };
+        cur.sales += r.sales; cur.units += r.units;
+        map.set(r.key, cur);
+      });
+    });
+    return map;
+  }
+
+  function withWow(field) {
+    const current = aggregate(field);
+    let compareWeeks = [];
+    if (selectedWeekObjs.length >= 2) {
+      compareWeeks = [selectedWeekObjs[selectedWeekObjs.length - 2]];
+    } else if (selectedWeekObjs.length === 1) {
+      const idx = sortedWeeks.findIndex(w => w.label === selectedWeekObjs[0].label);
+      if (idx > 0) compareWeeks = [sortedWeeks[idx - 1]];
+    }
+    const prevMap = compareWeeks.length ? aggregateFor(field, compareWeeks) : new Map();
+    return current
+      .filter(r => field !== 'topskus' || selectedSkus.length === 0 || selectedSkus.includes(r.key))
+      .map(r => {
+        const prev = prevMap.get(r.key);
+        return { ...r, wowSales: prev ? pctChange(r.sales, prev.sales) : null, wowUnits: prev ? pctChange(r.units, prev.units) : null };
+      });
+  }
+
+  const topSkuRows = withWow('topskus');
+  const topStoreRows = withWow('topstores');
+  const topMarketRows = withWow('topmarkets');
+
+  const sortKey = sortMetric; // 'sales' | 'units'
+
+  const hasData = sortedWeeks.length > 0;
+
+  return (
+    <div>
+      <div className="dash-header">
+        <div className="dash-header-inner">
+          <div>
+            <div className="wordmark"><span className="dot"></span>Aquor</div>
+            <div className="eyebrow" style={{ marginTop: 4 }}>Home Depot Sales Dashboard</div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            {user && <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>{user.email}</span>}
+            <DS.Button variant="secondary" style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }} onClick={() => setUploadOpen(true)}>Upload weekly files</DS.Button>
+            <DS.Button variant="ghost" style={{ color: 'rgba(255,255,255,0.7)' }} onClick={() => firebase.auth().signOut()}>Sign out</DS.Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="dash-shell">
+        {isSample && (
+          <div className="banner">
+            <span>You're viewing sample data so you can see how the dashboard behaves. Upload your team's CSV files to replace it.</span>
+            <button className="link-btn" style={{ color: 'var(--garden-green)' }} onClick={clearSampleData}>Clear sample data</button>
+          </div>
+        )}
+
+        {!hasData ? (
+          <div className="panel empty-state">
+            <h3>No data loaded yet</h3>
+            <p>Upload this week's <code>HD_sales_weekly</code>, <code>HD_top_skus</code>, <code>HD_top_stores</code>, and <code>HD_top_markets</code> files to get started.</p>
+            <div style={{ marginTop: 16 }}><DS.Button onClick={() => setUploadOpen(true)}>Upload files</DS.Button></div>
+          </div>
+        ) : (
+          <React.Fragment>
+            <div className="filter-bar">
+              <MultiSelect label="Date range (weeks)" options={weekLabels} selected={selectedWeeks} onChange={setSelectedWeeks} />
+              <MultiSelect label="Product / SKU" options={allSkus} selected={selectedSkus} onChange={setSelectedSkus} searchable />
+              <div className="filter-group">
+                <span className="filter-label">Sort tables by</span>
+                <div className="segmented">
+                  <button className={sortMetric === 'sales' ? 'active' : ''} onClick={() => setSortMetric('sales')}>Sales $</button>
+                  <button className={sortMetric === 'units' ? 'active' : ''} onClick={() => setSortMetric('units')}>Units</button>
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 10 }}>
+                  Comparing <strong>{kpi.currWeekForCompare ? kpi.currWeekForCompare.label : '—'}</strong> vs{' '}
+                  <strong>{kpi.prevWeek ? kpi.prevWeek.label : '—'}</strong> for week-over-week figures.
+                </div>
+              </div>
+            </div>
+
+            <div className="section-title-row">
+              <div>
+                <h2>Overview</h2>
+                <div className="section-sub">Totals across {selectedWeekObjs.length || 0} selected week(s), {selectedSkus.length} of {allSkus.length} SKUs.</div>
+              </div>
+            </div>
+            <div className="kpi-grid">
+              <div className="kpi-card">
+                <div className="kpi-label">Total sales</div>
+                <div className="kpi-value">{fmtMoney(kpi.sales)}</div>
+                <div><WowPill value={kpi.wowSales} /> <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>week over week</span></div>
+              </div>
+              <div className="kpi-card">
+                <div className="kpi-label">Total sales units</div>
+                <div className="kpi-value">{fmtNum(kpi.units)}</div>
+                <div><WowPill value={kpi.wowUnits} /> <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>week over week</span></div>
+              </div>
+              <div className="kpi-card">
+                <div className="kpi-label">Weeks of history loaded</div>
+                <div className="kpi-value">{sortedWeeks.length}</div>
+                <div className="kpi-note">{weekLabels[0]} → {weekLabels[weekLabels.length - 1]}</div>
+              </div>
+            </div>
+
+            <div className="section-title-row">
+              <div>
+                <h2>Sales trend by SKU</h2>
+                <div className="section-sub">All weeks of history — toggle a SKU in the legend to hide it. Units sold per week.</div>
+              </div>
+            </div>
+            <div className="panel">
+              <TrendChart weekLabels={chartWeeks.map(w => w.label)} series={chartSeries} />
+              <div className="legend-row">
+                {allSeriesForLegend.map((name, i) => {
+                  const color = name === 'Total (all SKUs)' ? 'var(--water-ink)' : SERIES_COLORS[(i - 1) % SERIES_COLORS.length];
+                  const off = hiddenSeries.includes(name);
+                  return (
+                    <div key={name} className={`legend-item${off ? ' off' : ''}`} onClick={() => setHiddenSeries(h => off ? h.filter(x => x !== name) : [...h, name])}>
+                      <span className="legend-swatch" style={{ background: color }}></span>{name}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="section-title-row">
+              <div>
+                <h2>Top SKUs</h2>
+                <div className="section-sub">Aggregated across the selected week(s), filtered to selected SKUs.</div>
+              </div>
+            </div>
+            <div className="panel">
+              <DataTable
+                idLabel="SKU"
+                rows={topSkuRows}
+                defaultSortKey={sortKey}
+                columns={[
+                  { key: 'key', label: 'SKU' },
+                  { key: 'sales', label: 'Sales $', render: r => fmtMoney(r.sales) },
+                  { key: 'units', label: 'Sales units', render: r => fmtNum(r.units) },
+                  { key: 'wowSales', label: 'WoW ($)', render: r => <WowPill value={r.wowSales} /> },
+                  { key: 'wowUnits', label: 'WoW (units)', render: r => <WowPill value={r.wowUnits} /> }
+                ]}
+              />
+            </div>
+
+            <div className="section-title-row">
+              <div>
+                <h2>Top stores &amp; markets</h2>
+                <div className="section-sub">Top 50, showing 10 by default — sortable, filterable, expandable.</div>
+              </div>
+            </div>
+            <div className="two-col">
+              <div className="panel">
+                <h4 style={{ marginBottom: 12 }}>Top stores</h4>
+                <DataTable
+                  idLabel="Store"
+                  rows={topStoreRows}
+                  pageSize={10}
+                  defaultSortKey={sortKey}
+                  columns={[
+                    { key: 'key', label: 'Store' },
+                    { key: 'sales', label: 'Sales $', render: r => fmtMoney(r.sales) },
+                    { key: 'units', label: 'Units', render: r => fmtNum(r.units) }
+                  ]}
+                />
+              </div>
+              <div className="panel">
+                <h4 style={{ marginBottom: 12 }}>Top markets</h4>
+                <DataTable
+                  idLabel="Market"
+                  rows={topMarketRows}
+                  pageSize={10}
+                  defaultSortKey={sortKey}
+                  columns={[
+                    { key: 'key', label: 'Market' },
+                    { key: 'sales', label: 'Sales $', render: r => fmtMoney(r.sales) },
+                    { key: 'units', label: 'Units', render: r => fmtNum(r.units) }
+                  ]}
+                />
+              </div>
+            </div>
+          </React.Fragment>
+        )}
+
+        <div style={{ marginTop: 48, padding: '20px 0', borderTop: '1px solid var(--neutral-300)', fontSize: 12, color: 'var(--text-secondary)' }}>
+          <strong>Setup notes for whoever wires this into GitHub Pages:</strong> this file is self-contained and can be dropped
+          straight into the repo as <code>index.html</code>. To auto-load historical weeks instead of relying on manual upload
+          each visit, commit each week's four CSVs into a <code>/data/</code> folder and have a small build step (or a hand-maintained{' '}
+          <code>data/manifest.json</code>) list the filenames — this app's <code>ingestFiles</code> function can then be pointed at
+          <code>fetch()</code> results instead of the file picker. Sign-in is handled by Firebase Authentication (email/password,
+          with a "Forgot password?" link) — add or remove teammates from the Firebase console under Authentication → Users;
+          there's no self-signup form by design, matching "just me" creating accounts. Remember to add whatever domain this
+          file ends up hosted on to Authentication → Settings → Authorized domains, or sign-in will silently fail there.
+        </div>
+      </div>
+
+      <UploadDialog open={uploadOpen} onClose={() => setUploadOpen(false)} onFiles={ingestFiles} />
+
+      {toast && (
+        <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 200 }}>
+          <DS.Toast title={toast.title} description={toast.description} variant={toast.variant} onClose={() => setToast(null)} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<AuthGate />);
+</script>
+</body>
+</html>
